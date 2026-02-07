@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  status       String   @default("ACTIVE")
+  createdAt    DateTime @default(now())
+
+  vip   UserVip?
+  usage WatchUsageDaily[]
+}
+
+model UserVip {
+  userId    String   @id
+  vipUntil  DateTime
+  plan      String   // MONTH / YEAR
+  note      String?  @db.Text
+  grantedBy String?
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Video {
+  id          String   @id @default(cuid())
+  title       String
+  description String?  @db.Text
+  tags        String?  // comma-separated
+  coverUrl    String?
+  status      String   @default("DRAFT") // DRAFT/PUBLISHED
+  featured    Boolean  @default(false)
+  views       Int      @default(0)
+  hlsPath     String?  // e.g. https://cdn.example.com/hls/{id}/master.m3u8
+  durationS   Int?
+  createdAt   DateTime @default(now())
+  publishedAt DateTime?
+}
+
+model WatchUsageDaily {
+  id          String   @id @default(cuid())
+  userId      String
+  dateYmd     String   // UTC date, e.g. 2026-02-06
+  secondsUsed Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dateYmd])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("ADMIN") // ADMIN / SUPERADMIN
+  status       String   @default("ACTIVE")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  target    String?
+  detail    String?  @db.Text
+  createdAt DateTime @default(now())
+}

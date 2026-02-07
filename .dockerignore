@@ -1,0 +1,8 @@
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+**/*.log
+mysql_data
+.git
+.DS_Store

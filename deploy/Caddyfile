@@ -1,0 +1,18 @@
+{
+  email {$CADDY_EMAIL}
+}
+
+xoxoxoo.vip, www.xoxoxoo.vip {
+  encode gzip
+  reverse_proxy web:3000
+}
+
+admin.xoxoxoo.vip {
+  encode gzip
+  reverse_proxy web:3000
+}
+
+api.xoxoxoo.vip {
+  encode gzip
+  reverse_proxy api:8080
+}
